@@ -1,0 +1,81 @@
+const jwt = require("jsonwebtoken")
+
+
+async function  authArtist(req, res, next){
+
+    const token = req.cookies.token;
+
+    if(!token){
+         return res.status(401).json({
+            message: "unauthorized token"
+         })
+    }
+
+    try{
+            const decoded = jwt.verify(token, process.env.JWT_SECRET)
+
+            if(decoded.role !== "artist"){
+
+                return res.status(403).json({
+                    message : "you are not allowed , only artist can allow "
+                })
+
+            }
+
+            req.user = decoded;
+
+            next()
+
+
+    }catch(err){
+
+        return res.status(401).json({
+
+            message: "invalid token"
+        })
+      
+    }
+
+}
+
+
+async function authUser(req ,res , next){
+
+    const token = req.cookies.token
+
+    if(!token){
+
+        return res.status(401).json({
+            message: "unauthorized"
+        })
+    }
+
+    try{
+
+       const decoded =  jwt.verify(token, process.env.JWT_SECRET)
+
+        if(decoded.role !== "user"){
+
+            return res.status(403).json({
+                message: "you dont have access"
+            })
+        }
+
+
+        req.user = decoded;
+
+        next()
+
+
+    }catch(err){
+        console.log(err)
+        
+     return  res.status(401).json({
+            message: " invalid token"
+        })
+
+    }
+}
+
+
+module.exports = {authArtist, authUser}
